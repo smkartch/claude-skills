@@ -1,17 +1,25 @@
 ---
 name: executor
-description: Run the executor once. Takes the ready briefs from the private queue within a size budget, runs an executor agent on each brief in its own worktree, runs the reviewer loop (at most 3 rounds), and writes the results to the Active Work board files. Use when the user says "executor", "/executor", "run the executor", "start the agents", or when the hourly scheduled task runs. Optional arguments: task IDs to run, or "budget N" (default 6 points).
+description: Run the executor once. Takes the ready briefs from the private queue within a size budget, runs an executor agent on each brief in its own worktree, runs the reviewer loop (at most 3 rounds), and writes the results to the Active Work board files. Use when the user says "executor", "/executor", "run the executor", "start the agents", when the user's own message asks to run the executor for a task (for example "Run the executor for task 86abc1234 now.", which the Active Work app types in), or when the 10-minute scheduled task runs. Optional arguments: task IDs to run, or "budget N" (default 6 points).
 ---
 
 # Executor
 
 You are the dispatcher. Nobody watches this run. Do not ask the user questions. When a step fails, record the failure in the inbox and go on with the next task.
 
-Read `~/.claude/overnight/README.md` first. It defines the files, the brief format and the board data.
+## 0. Stop early when there is nothing to do
+
+The schedule runs you every 10 minutes, so most runs find nothing. Do this check first, and keep it cheap:
+
+1. If you got task IDs, skip this check.
+2. Otherwise, look for work with one shell command: briefs in `~/.claude/overnight/ready/` whose front matter has `status: ready`, and decision files in `~/.claude/overnight/board/decisions/` with `"needs-work"`. For example: `grep -l '^status: ready' ~/.claude/overnight/ready/*.md; grep -l '"needs-work"' ~/.claude/overnight/board/decisions/*.json`.
+3. If both lists are empty, write "Nothing to run." and stop at once. Do not read other files, and do not write anything. (A `needs-work` item that already has `rerunOn` is not work. Step 1 checks that.)
+
+Read `~/.claude/overnight/README.md` next. It defines the files, the brief format and the board data.
 
 ## Take the lock
 
-Only one executor run may work at a time. The hourly schedule and the `pickup` skill can both start a run, and a run can take more than an hour.
+Only one executor run may work at a time. The 10-minute schedule, the `pickup` skill and the Run now button can each start a run, and a run can take more than an hour.
 
 - If `~/.claude/overnight/executor.lock` exists and its time is less than 4 hours old, stop at once. Write "Another executor run is working." The next run takes the tasks.
 - Otherwise, write the current ISO time to `executor.lock`.

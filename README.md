@@ -69,7 +69,7 @@ for d in */; do [ -f "$d/SKILL.md" ] && ln -sfn "$PWD/${d%/}" ~/.claude/skills/"
 ln -sfn "$PWD/agents" ~/.claude/agents
 ```
 
-For the agent flow, also copy `overnight/` to `~/.claude/overnight/` and fill in `config.md`. Then add scheduled tasks in the Claude desktop app for `pickup watch` (every 10 minutes), `task-status-sync` (hourly), `ship-approved` (hourly), and `executor` (hourly).
+For the agent flow, also copy `overnight/` to `~/.claude/overnight/` and fill in `config.md`. Then add scheduled tasks in the Claude desktop app for `pickup watch` (every 10 minutes), `task-status-sync` (hourly), `ship-approved` (hourly), and `executor` (every 10 minutes).
 
 Personal settings live only in `~/.claude/overnight/config.md` and `~/.claude/worktree-excludes`, never in this repo.
 

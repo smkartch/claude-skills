@@ -133,4 +133,4 @@ Write all briefs in ASD-STE100 Simplified Technical English. Use short sentences
 
 ## When you stop
 
-Show the queue in order. For each task, give its brief status, size and mode. Give the number of briefs with `status: ready`. The executor takes these briefs in queue order.
+Show the queue in order. For each task, give its brief status, size and mode. Give the number of briefs with `status: ready`. The executor takes these briefs in queue order. Tell the user that the executor checks for ready briefs every 10 minutes on workdays, and that the Run now button in the Active Work app starts a task at once.
