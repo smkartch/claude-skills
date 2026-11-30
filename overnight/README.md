@@ -149,8 +149,8 @@ The item ID is `<runDate>-<task_id>`, with `-rework` added for a rework.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `decision` | `new` \| `approved` \| `needs-work` \| `on-hold` \| `rejected` | An item with no decision file is `new`. |
+| `decision` | `new` \| `approved` \| `needs-work` \| `on-hold` \| `rejected` \| `done` | An item with no decision file is `new`. |
 | `note` | string | The user's note. The next executor run gives it to the executor for `needs-work`. |
 | `decidedAt` | string | When the user decided. |
 
-`on-hold` means the work is good, but the user waits for someone else. The shipper and the executor ignore on-hold items.
+`on-hold` means the work is good, but the user waits for someone else. The shipper and the executor ignore on-hold items. `done` means nothing else needs to happen, for example after a merge or a deploy. No job acts on a done item.
