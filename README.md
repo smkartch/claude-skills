@@ -2,9 +2,9 @@
 
 My skills and agents for [Claude Code](https://docs.claude.com/en/docs/claude-code). They turn Claude Code into a small team: agents pick up my tasks, plan, build, review each other, and wait for my approval before anything leaves my Mac.
 
-The main piece is the **overnight agent flow**. The board that shows it is a separate native Mac app: [active-work-board](https://github.com/smkartch/active-work-board).
+The main piece is the **agent flow**. The board that shows it is a separate native Mac app: [active-work-board](https://github.com/smkartch/active-work-board).
 
-## The overnight agent flow
+## The agent flow
 
 ```mermaid
 flowchart LR
@@ -13,7 +13,7 @@ flowchart LR
     G -- clear and small --> R
     G -- any doubt --> H[refine<br/>with me]
     H --> Q[(queue.md<br/>+ briefs)]
-    Q --> R[overnight-run<br/>executor in its own worktree]
+    Q --> R[executor<br/>agent in its own worktree]
     R --> V[reviewer agent<br/>up to 3 rounds]
     V --> B[Active Work app<br/>I review]
     B -- Approve --> S[ship-approved<br/>push + draft PR]
@@ -25,7 +25,7 @@ flowchart LR
 |---|---|
 | [`pickup`](pickup/SKILL.md) | Every 10 minutes, finds tasks newly assigned to me. Drafts a brief with no questions asked, then runs a strict **clarity gate**: nine checks plus a fresh critic agent that asks "could two engineers build this differently?" A clear, small task starts at once. Anything unclear waits for me as a draft. |
 | [`refine`](refine/SKILL.md), [`agents/refiner.md`](agents/refiner.md) | Works with me to turn a task into a brief that an agent can do alone: testable acceptance criteria, scope edges, a test plan, and file pointers. Keeps my private priority queue. |
-| [`overnight-run`](overnight-run/SKILL.md) | Takes the ready briefs within a size budget. Runs an executor agent for each brief in its own git worktree, then a reviewer loop with a fresh reviewer each round. Checks the result itself, because a report is not proof. |
+| [`executor`](executor/SKILL.md) | Takes the ready briefs within a size budget. Runs an executor agent for each brief in its own git worktree, then a reviewer loop with a fresh reviewer each round. Checks the result itself, because a report is not proof. |
 | [`ship-approved`](ship-approved/SKILL.md) | Pushes only the work that I approved, and opens a draft pull request. My "Approve" is the only permission to push. |
 | [`task-status-sync`](task-status-sync/SKILL.md) | Moves my ClickUp statuses forward from git evidence (branch, PR, merge, release). Unblocks a task when every task it waits on is done. Never moves parked or unrefined work. |
 | [`agents/`](agents/) | The `refiner`, `planner`, `implementer`, and `reviewer` agents. |
@@ -69,7 +69,7 @@ for d in */; do [ -f "$d/SKILL.md" ] && ln -sfn "$PWD/${d%/}" ~/.claude/skills/"
 ln -sfn "$PWD/agents" ~/.claude/agents
 ```
 
-For the overnight flow, also copy `overnight/` to `~/.claude/overnight/` and fill in `config.md`. Then add scheduled tasks in the Claude desktop app for `pickup watch` (every 10 minutes), `task-status-sync` (hourly), `ship-approved` (hourly), and `overnight-run` (nightly).
+For the agent flow, also copy `overnight/` to `~/.claude/overnight/` and fill in `config.md`. Then add scheduled tasks in the Claude desktop app for `pickup watch` (every 10 minutes), `task-status-sync` (hourly), `ship-approved` (hourly), and `executor` (hourly).
 
 Personal settings live only in `~/.claude/overnight/config.md` and `~/.claude/worktree-excludes`, never in this repo.
 

@@ -1,6 +1,6 @@
 ---
 name: ship-approved
-description: Ship the overnight results that the user approved. For each result the user approved in the Active Work app, check the branch, push it, and open a draft pull request (GitHub) or prepare the pull request link (Bitbucket). Writes the result back to the inbox. Use when the user says "ship approved", "/ship-approved", "push the approved work", or when the hourly scheduled task runs.
+description: Ship the agent results that the user approved. For each result the user approved in the Active Work app, check the branch, push it, and open a draft pull request (GitHub) or prepare the pull request link (Bitbucket). Writes the result back to the inbox. Use when the user says "ship approved", "/ship-approved", "push the approved work", or when the hourly scheduled task runs.
 ---
 
 # Ship approved results

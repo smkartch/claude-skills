@@ -1,16 +1,16 @@
-# Overnight flow
+# Agent flow
 
 Copy this folder to `~/.claude/overnight/`, then copy `config.example.md` to `config.md` and fill it in. The skills read both files. Keep `~/.claude/overnight/` out of public repos: it holds your queue, briefs, and board data.
 
-This folder holds the private state of the overnight flow. Nothing here goes to ClickUp.
+This folder holds the private state of the agent flow. Nothing here goes to ClickUp.
 
 ## Parts
 
 | Part | Status | What it does |
 |---|---|---|
 | `refiner` agent | Built | Turns ClickUp tasks into ready briefs in `ready/`. You run it during the day. |
-| `overnight-run` skill | Built | `~/.claude/skills/overnight-run/SKILL.md`. Picks ready briefs within a size budget, runs an executor for each brief in its own worktree (at most 3 at the same time), runs the reviewer loop (at most 3 rounds) and writes the results to the page. Start it by hand with `/overnight-run`, or `/overnight-run budget 10` for a larger run. |
-| Nightly schedule | Built | Desktop scheduled task `overnight-run`, 1:00 AM Monday to Friday, in Auto mode. It runs the skill. Use "Run now" in the app's Scheduled section to run it at any time. |
+| `executor` skill | Built | `~/.claude/skills/executor/SKILL.md`. Picks ready briefs within a size budget, runs an executor for each brief in its own worktree (at most 3 at the same time), runs the reviewer loop (at most 3 rounds) and writes the results to the page. Start it by hand with `/executor`, or `/executor budget 10` for a larger run. |
+| Executor schedule | Built | Desktop scheduled task "Executor", every hour at a quarter past, 9:15 AM to 5:15 PM, Monday to Friday, in Auto mode. The Claude desktop app must be open. `pickup` can also start it at once for a clear task. It runs the skill. Use "Run now" in the app's Scheduled section to run it at any time. |
 | `ship-approved` skill | Built | `~/.claude/skills/ship-approved/SKILL.md`. For each approved item: checks the branch, pushes it, and opens a draft PR (GitHub) or prepares the PR link (Bitbucket). Sends a notification with the link. Start it by hand with `/ship-approved`. |
 | Shipping schedule | Built | Desktop scheduled task `ship-approved`, every hour from 9 AM to 5 PM, Monday to Friday, in Auto mode. |
 | `task-status-sync` skill | Built | `~/.claude/skills/task-status-sync/`. Moves your ClickUp tasks forward: in progress (branch or commits), in review (open PR), code complete (merged), done/live (released, where a release signal is set). Settings in `config.md`. Log in `status-sync-log.md`. Start it by hand with `/task-status-sync`. |
@@ -21,7 +21,7 @@ This folder holds the private state of the overnight flow. Nothing here goes to 
 
 ## Privacy rule
 
-The overnight flow reads shared ClickUp tasks. It never writes to them: no comments, no status changes, no tags.
+The agent flow reads shared ClickUp tasks. It never writes to them: no comments, no status changes, no tags.
 Work becomes public only when you click "Approve" on the page. Then the shipper pushes the branch and opens a draft PR. You add the reviewers.
 The only ClickUp writes come from the separate `task-status-sync` job. It moves task statuses forward from git and PR evidence, and it changes nothing else.
 All agent output goes to this folder. The Active Work app shows it on your Mac only.
@@ -30,7 +30,7 @@ All agent output goes to this folder. The Active Work app shows it on your Mac o
 
 Each run has a budget of 6 points. A brief costs points by its `size`: small = 1, medium = 2, large = 3.
 The run goes down the queue and takes each ready brief that still fits. Rework from the inbox goes first and uses the same budget.
-To change the nightly budget, change the number in `~/.claude/skills/overnight-run/SKILL.md` and in the scheduled task.
+To change the budget of each run, change the number in `~/.claude/skills/executor/SKILL.md` and in the scheduled task.
 
 ## Files
 
@@ -44,7 +44,7 @@ To change the nightly budget, change the number in `~/.claude/skills/overnight-r
 
 ## Queue format (`queue.md`)
 
-The queue is the priority list for the night run. It is a local file, so your team never sees it.
+The queue is the priority list for the executor. It is a local file, so your team never sees it.
 The order is the priority: the first line is the most important task.
 
 ```markdown
@@ -99,8 +99,8 @@ All board files are in `~/.claude/overnight/board/`. Each file has one writer, s
 | Folder | One file for each | Written by | Read by |
 |---|---|---|---|
 | `work/<task id>.json` | ClickUp task assigned to the user | `task-status-sync`, and `pickup` (only its `needsMe` field) | the app |
-| `items/<item id>.json` | result of the night run | `overnight-run` (new items, `rerunOn`), `ship-approved` (ship fields) | the app, `ship-approved`, `task-status-sync`, `daily` |
-| `decisions/<item id>.json` | decision by the user | **the app only** | `ship-approved`, `overnight-run`, `task-status-sync`, `daily` |
+| `items/<item id>.json` | result of the executor | `executor` (new items, `rerunOn`), `ship-approved` (ship fields) | the app, `ship-approved`, `task-status-sync`, `daily` |
+| `decisions/<item id>.json` | decision by the user | **the app only** | `ship-approved`, `executor`, `task-status-sync`, `daily` |
 
 The app builds the queue view from `queue.md` and the front matter of the briefs in `ready/`. There is no queue file to sync. A brief with `status: taken` shows as "agent running".
 
@@ -143,14 +143,14 @@ The item ID is `<runDate>-<task_id>`, with `-rework` added for a rework.
 | `createdAt` | string | When the item was written. The app sorts on it. |
 | `shipStatus` | `pr-open` \| `pr-link` \| `failed` \| `not-needed` | Written by the shipper. |
 | `prUrl`, `shippedAt`, `shipNote`, `prCreated` | string, string, string, boolean | Written by the shipper. `prCreated` is true when the user created a Bitbucket pull request from the link. |
-| `rerunOn` | string | Set by the night run when it starts a rework of this item. |
+| `rerunOn` | string | Set by the executor when it starts a rework of this item. |
 
 ### Decision files (`decisions/<item id>.json`)
 
 | Field | Type | Meaning |
 |---|---|---|
 | `decision` | `new` \| `approved` \| `needs-work` \| `on-hold` \| `rejected` | An item with no decision file is `new`. |
-| `note` | string | The user's note. The next night run gives it to the executor for `needs-work`. |
+| `note` | string | The user's note. The next executor run gives it to the executor for `needs-work`. |
 | `decidedAt` | string | When the user decided. |
 
-`on-hold` means the work is good, but the user waits for someone else. The shipper and the night run ignore on-hold items.
+`on-hold` means the work is good, but the user waits for someone else. The shipper and the executor ignore on-hold items.

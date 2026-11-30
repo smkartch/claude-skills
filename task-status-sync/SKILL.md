@@ -29,7 +29,7 @@ Read `~/.claude/overnight/config.md`, section "Status sync":
 1. Load the ClickUp tools with ToolSearch (query `clickup resolve assignees filter tasks get task update task`).
 2. Call `clickup_resolve_assignees` with `["me"]`. Then call `clickup_filter_tasks` with that ID. Keep the tasks whose status is not closed, plus the tasks in `code complete` (they can still move to `done/live`).
 3. Add every task ID in the numbered run order of `~/.claude/overnight/queue.md` that is not a `local-` task. These tasks often have no assignee. Do not add the tasks under the "Parked" heading.
-4. Add branch hints from the board. Read each file in `~/.claude/overnight/board/items/`, and take its `taskId` and `branch`. Overnight branches can lack the task ID, so the hint links them.
+4. Add branch hints from the board. Read each file in `~/.claude/overnight/board/items/`, and take its `taskId` and `branch`. Executor branches can lack the task ID, so the hint links them.
 
 ## 2. Collect the evidence
 

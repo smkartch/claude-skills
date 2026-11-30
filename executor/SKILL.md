@@ -1,13 +1,21 @@
 ---
-name: overnight-run
-description: Run the overnight agent flow once. Takes the ready briefs from the private queue within a size budget, runs an executor agent on each brief in its own worktree, runs the reviewer loop (at most 3 rounds), and writes the results to the Active Work board files. Use when the user says "overnight run", "/overnight-run", "start the agents", or when the nightly scheduled task runs. Optional arguments: task IDs to run, or "budget N" (default 6 points).
+name: executor
+description: Run the executor once. Takes the ready briefs from the private queue within a size budget, runs an executor agent on each brief in its own worktree, runs the reviewer loop (at most 3 rounds), and writes the results to the Active Work board files. Use when the user says "executor", "/executor", "run the executor", "start the agents", or when the hourly scheduled task runs. Optional arguments: task IDs to run, or "budget N" (default 6 points).
 ---
 
-# Overnight run
+# Executor
 
 You are the dispatcher. Nobody watches this run. Do not ask the user questions. When a step fails, record the failure in the inbox and go on with the next task.
 
 Read `~/.claude/overnight/README.md` first. It defines the files, the brief format and the board data.
+
+## Take the lock
+
+Only one executor run may work at a time. The hourly schedule and the `pickup` skill can both start a run, and a run can take more than an hour.
+
+- If `~/.claude/overnight/executor.lock` exists and its time is less than 4 hours old, stop at once. Write "Another executor run is working." The next run takes the tasks.
+- Otherwise, write the current ISO time to `executor.lock`.
+- Delete `executor.lock` when you stop, on every path, also after a failure.
 
 ## Rules for the whole run
 
@@ -62,7 +70,7 @@ Run at most 3 executors at the same time, because they all build and test on the
 
 Give each executor this prompt, filled in:
 
-> You are the executor in the user's overnight flow. Nobody can answer questions while you work. Do the task in the brief alone, then report.
+> You are the executor in the user's agent flow. Nobody can answer questions while you work. Do the task in the brief alone, then report.
 >
 > Brief (the full spec): `<brief path>`. Worktree: `<worktree path>`. Branch: `<branch>`, based on `<base_branch>`.
 >
