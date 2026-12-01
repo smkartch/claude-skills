@@ -28,7 +28,7 @@ flowchart LR
 | [`executor`](executor/SKILL.md) | Takes the ready briefs within a size budget. Runs an executor agent for each brief in its own git worktree, then a reviewer loop with a fresh reviewer each round. Checks the result itself, because a report is not proof. |
 | [`ship-approved`](ship-approved/SKILL.md) | Pushes only the work that I approved, and opens a draft pull request. My "Approve" is the only permission to push. |
 | [`task-status-sync`](task-status-sync/SKILL.md) | Moves my ClickUp statuses forward from git evidence (branch, PR, merge, release). Unblocks a task when every task it waits on is done. Never moves parked or unrefined work. |
-| [`agents/`](agents/) | The `refiner`, `planner`, `implementer`, and `reviewer` agents. |
+| [`agents/`](agents/) | The `refiner`, `planner`, `implementer`, and `reviewer` agents, and [`active-work`](agents/active-work.md): the assistant in the app's side panel. It reads what you look at in the app and the flow's files, and it works out the real stage of each result. |
 | [`overnight/`](overnight/) | The flow's file formats and a settings template, to copy to `~/.claude/overnight/`. |
 
 **Safety rules in the flow:**
