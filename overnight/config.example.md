@@ -53,7 +53,7 @@ Settings for the native app (<https://github.com/smkartch/active-work-board>).
 
 - Repo folder: `~/code`
 - Default base branch: `main`
-- Branch prefix: `<your first name>` (the executor names branches `<prefix>/CU-<task id>-<short name>`)
+- Branch prefix: `<your first name>` (the executor names branches `<prefix>/<short name of the change>`)
 
 ## Status sync
 

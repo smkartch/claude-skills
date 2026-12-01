@@ -65,10 +65,10 @@ If no task and no rework is left, write "Nothing to run" in the final summary an
 
 1. From inside the repo, create the worktree:
 
-       sh ~/.claude/skills/new-worktree/new-worktree.sh <branch prefix>/CU-<task_id>-<short-task-name> <base_branch>
+       sh ~/.claude/skills/new-worktree/new-worktree.sh <branch prefix>/<short-task-name> <base_branch>
 
-   Put `CU-<task_id>` in the branch name, for example `jane/CU-86abc1234-app-skeleton`. The branch prefix is in the "Repos" section of `config.md`. ClickUp and the `task-status-sync` job use it to link the branch to its task. For a `local-` task, leave out the `CU-` part. The script prints the worktree path. A rework task uses its existing worktree.
-2. Set `status: taken` in the brief. The Active Work app reads it from there.
+   Name the branch after the change, with no task ID, for example `jane/app-skeleton`. Use 2–5 lowercase words joined by hyphens. The branch prefix is in the "Repos" section of `config.md`. If a branch with that name already exists, add a short word that makes it unique. The result file records the branch (step 6), and the `task-status-sync` job links the branch to its task from there. The script prints the worktree path. A rework task uses its existing worktree.
+2. Set `status: taken` and `branch: <branch>` in the brief's front matter. The Active Work app reads the status, and the `task-status-sync` job reads the branch to link it to its task while the run works.
 
 ## 3. Run the executors
 

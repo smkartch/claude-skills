@@ -74,6 +74,7 @@ mode: implement        # implement | propose-then-implement | propose-only
 model: sonnet          # sonnet | opus
 effort: medium         # low | medium | high
 status: ready          # draft | ready | taken | done | parked
+branch:                # set by the executor when it starts, for example jane/app-skeleton
 refined_at: 2026-11-04
 ---
 
